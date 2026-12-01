@@ -1,10 +1,5 @@
-// 디깅 타입 정의 (직접 구현)
-// 참고: 질문뱅크용 타입(Dimension, DiggingOption, DiggingQuestion)은 현재 questionBank.ts에 함께 정의·export 되어 있음.
-
-import { RailBookView } from '../rails/types';
 import { RankedBook } from '../recommend/toRailBooks';
 
-// 답(DiggingAnswer)·결과(DiggingResult) 등 나머지 타입을 여기서 정의하면 됨.
 export {};
 export type MatchBookType = {
   item_id: string;
@@ -41,6 +36,7 @@ export type DiggingReader = {
 
 export type DiggingDaily = {
   date: string;
+  answers?: string[];
   reader: DiggingReader;
   books: DiggingBook[];
 };
