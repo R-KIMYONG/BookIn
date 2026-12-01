@@ -367,6 +367,24 @@ export type Database = {
           },
         ]
       }
+      digging_usage: {
+        Row: {
+          actor_key: string
+          count: number
+          used_on: string
+        }
+        Insert: {
+          actor_key: string
+          count?: number
+          used_on: string
+        }
+        Update: {
+          actor_key?: string
+          count?: number
+          used_on?: string
+        }
+        Relationships: []
+      }
       keep_alive: {
         Row: {
           id: number
@@ -663,6 +681,10 @@ export type Database = {
           item_id: number
           title: string
         }[]
+      }
+      increment_digging_usage: {
+        Args: { p_actor_key: string; p_used_on: string }
+        Returns: number
       }
       match_category: {
         Args: {
