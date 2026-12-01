@@ -1,6 +1,6 @@
 'use client';
 import Button from '@/components/common/ui/Button';
-import { DIGGING_GUIDE, QUESTIONS_COUNT } from '@/shared/domain/digging/constants';
+import { DIGGING_DAILY_LIMIT, DIGGING_GUIDE, QUESTIONS_COUNT } from '@/shared/domain/digging/constants';
 import { DiggingQuestion, QUESTION_BANK } from '@/shared/domain/digging/questionBank';
 import { selectQuestions } from '@/shared/domain/digging/selectQuestions';
 import { ChevronFirst, ChevronLeft, ChevronRight, Info } from 'lucide-react';
@@ -145,7 +145,7 @@ const DiggingFlow = ({
                     <b className="text-main">비회원</b> 하루 1번 · 추천 3권 미리보기
                   </p>
                   <p>
-                    <b className="text-main">회원</b> 무제한 · 추천 18권 전체
+                    <b className="text-main">회원</b> 하루 {DIGGING_DAILY_LIMIT.member}번 · 추천 18권 전체
                   </p>
                 </div>
               </div>
