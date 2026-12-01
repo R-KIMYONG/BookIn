@@ -8,6 +8,7 @@ import { useQueryClient } from '@tanstack/react-query';
 import { useAuth } from '@/shared/context/AuthContext';
 import { LogOut } from 'lucide-react';
 import { clearPersonalQueries } from '@/shared/lib/query/clearPersonalQueries';
+import { clearTodayDigging } from '@/shared/domain/digging/dailyStore';
 
 const HeaderLogoutForm = () => {
   const pathname = usePathname();
@@ -20,6 +21,7 @@ const HeaderLogoutForm = () => {
     if (result.ok) {
       //개인화된 캐시만 지우고 공개 데이터는 유지
       clearPersonalQueries(queryClient);
+      clearTodayDigging();
       router.replace(result.data.redirectTo);
       setUser(null);
     }

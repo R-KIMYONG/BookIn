@@ -2,18 +2,24 @@
 import { BookPlus, Info, Sparkles } from 'lucide-react';
 import DiggingWrapper from './DiggingWrapper';
 import Button from '@/components/common/ui/Button';
-import { getDiggingResultBookList } from '@/shared/lib/digging/getDiggingResultBookList';
+import { DiggingRequestError, getDiggingResultBookList } from '@/shared/lib/digging/getDiggingResultBookList';
 import { useEffect, useState } from 'react';
 import { DiggingBook, DiggingReader } from '@/shared/domain/digging/types';
 import DiggingBookCard from './DiggingBookCard';
 import { useMutation } from '@tanstack/react-query';
-import { loadTodayDigging, saveTodayDigging } from '@/shared/domain/digging/dailyStore';
+import {
+  isGuestUsedToday,
+  loadTodayDigging,
+  markGuestUsedToday,
+  saveTodayDigging,
+} from '@/shared/domain/digging/dailyStore';
 import DiggingReaderReport from './DiggingReaderReport';
 import { createPortal } from 'react-dom';
 import Link from 'next/link';
 import DiggingAnalyzingLoader from './DiggingAnalyzingLoader';
 import useCurrentUrl from '@/hooks/common/useCurrentUrl';
 import ErrorState from '@/components/common/ErrorState';
+import { DIGGING_DAILY_LIMIT } from '@/shared/domain/digging/constants';
 
 type DiggingResultProps = {
   answers: string[];
@@ -30,16 +36,18 @@ const DiggingResult = ({ answers, handleRestart, handleEdit, isLoggedIn }: Diggi
   const [openSignup, setOpenSignup] = useState<boolean>(false);
 
   const currentUrl = useCurrentUrl();
+  const answersKey = JSON.stringify(answers);
 
   useEffect(() => {
-    const saved = loadTodayDigging();
+    if (!isLoggedIn && isGuestUsedToday()) setUsedToday(true);
 
-    if (saved) {
+    const saved = loadTodayDigging();
+    if (!saved) return;
+    if (JSON.stringify(saved.answers) === answersKey) {
       setReader(saved.reader);
       setBooks(saved.books);
-      if (!isLoggedIn) setUsedToday(true);
     }
-  }, [isLoggedIn]);
+  }, [isLoggedIn, answersKey]);
 
   const {
     mutate: findBooks,
@@ -51,14 +59,26 @@ const DiggingResult = ({ answers, handleRestart, handleEdit, isLoggedIn }: Diggi
     onSuccess: (data) => {
       setReader(data.reader);
       setBooks(data.DiggingBookList);
-      saveTodayDigging(data.reader, data.DiggingBookList);
-      if (!isLoggedIn) setUsedToday(true);
+      saveTodayDigging(answers, data.reader, data.DiggingBookList);
+      if (!isLoggedIn) {
+        setUsedToday(true);
+        markGuestUsedToday();
+      }
       setViewCount(3);
     },
     onError: (e) => {
+      if (e instanceof DiggingRequestError && e.status === 429) {
+        if (!isLoggedIn) {
+          markGuestUsedToday();
+          setUsedToday(true);
+        }
+        return;
+      }
       console.error(e);
     },
   });
+
+  const isQuotaError = error instanceof DiggingRequestError && error.status === 429;
 
   const onRestart = () => {
     if (!isLoggedIn && usedToday) {
@@ -133,7 +153,8 @@ const DiggingResult = ({ answers, handleRestart, handleEdit, isLoggedIn }: Diggi
           <div className="flex items-center gap-2 text-gray-500 text-xs mt-4">
             <Info size={15} />
             <p className="text-start">
-              회원가입하면 무제한으로 디깅할 수 있어요 <br /> (비회원은 하루 한 번 책 찾기 가능)
+              회원가입하면 하루 {DIGGING_DAILY_LIMIT.member}번까지 디깅할 수 있어요 <br /> (비회원은 하루 한 번 책 찾기
+              가능)
             </p>
           </div>
         </div>
@@ -142,12 +163,6 @@ const DiggingResult = ({ answers, handleRestart, handleEdit, isLoggedIn }: Diggi
       {isPending && (
         <div id="digging-loader">
           <DiggingAnalyzingLoader />
-        </div>
-      )}
-
-      {isError && !isPending && (
-        <div role="alert" className="mx-auto mt-6 max-w-md">
-          <ErrorState description={error.message} action={{ label: '다시 시도', onClick: () => findBooks() }} />
         </div>
       )}
 
@@ -187,10 +202,40 @@ const DiggingResult = ({ answers, handleRestart, handleEdit, isLoggedIn }: Diggi
           </div>
         </div>
       )}
+
+      {isError && !isPending && !isQuotaError && (
+        <div role="alert" className="mx-auto mt-6 max-w-md">
+          <ErrorState description={error.message} action={{ label: '다시 시도', onClick: () => findBooks() }} />
+        </div>
+      )}
+
+      {/* 회원이 오늘 횟수를 다 씀 → 다시 시도 버튼 없이 안내만 */}
+      {isQuotaError && isLoggedIn && (
+        <div role="alert" className="mt-6 rounded-2xl bg-gray-50 p-6 text-center">
+          <p className="text-sm font-medium text-gray-700">오늘의 디깅은 여기까지 🌙</p>
+          <p className="mt-1 text-xs text-gray-500">{error.message}</p>
+        </div>
+      )}
       {blocked && (
         <div className="mt-6 rounded-2xl bg-gray-50 p-6 text-center">
           <p className="text-sm font-medium text-gray-700">오늘의 디깅은 여기까지 🌙</p>
-          <p className="mt-1 text-xs text-gray-400">내일 또 오거나, 회원가입하면 무제한으로 즐겨요</p>
+          <p className="mt-1 text-xs text-gray-500">
+            내일 또 오거나, 회원가입하면 하루 {DIGGING_DAILY_LIMIT.member}번까지 즐겨요
+          </p>
+          <div className="mt-4 flex justify-center gap-2">
+            <Link
+              href={`/login?redirectTo=${encodeURIComponent(currentUrl)}`}
+              className="rounded-xl bg-main px-4 py-2 text-sm font-medium text-white"
+            >
+              로그인
+            </Link>
+            <Link
+              href={`/signup?redirectTo=${encodeURIComponent(currentUrl)}`}
+              className="rounded-xl border border-gray-200 bg-white px-4 py-2 text-sm font-medium text-gray-700"
+            >
+              회원가입
+            </Link>
+          </div>
         </div>
       )}
 
@@ -204,7 +249,7 @@ const DiggingResult = ({ answers, handleRestart, handleEdit, isLoggedIn }: Diggi
               </div>
               <h3 className="mt-4 text-lg font-bold text-gray-900">오늘의 디깅은 여기까지예요</h3>
               <p className="mt-2 text-sm leading-relaxed text-gray-500">
-                회원가입하면 오늘도 무제한으로 디깅하고,
+                회원가입하면 하루 {DIGGING_DAILY_LIMIT.member}번까지 디깅하고,
                 <br />더 많은 책도 볼 수 있어요
               </p>
               <div className="mt-6 flex flex-col gap-2">
