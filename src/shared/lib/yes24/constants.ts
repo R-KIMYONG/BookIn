@@ -3,6 +3,8 @@ import { SearchCategory, SearchSort, Yes24ListType } from '@/shared/lib/yes24/ty
 
 export const SEARCH_DEFAULT_CATEGORY: SearchCategory = 'ALL';
 
+export const SEARCH_BOOK_ROOT_CATEGORIES = new Set(['국내도서', '외국도서', 'eBook']);
+
 export const SEARCH_DEFAULT_SORT: SearchSort = 'RELATION';
 
 export const SEARCH_SORT_LIST: SearchSort[] = ['DEFAULT', 'RELATION', 'RECENT', 'REG_DTS'];
