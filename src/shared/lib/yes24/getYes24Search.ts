@@ -1,7 +1,7 @@
 import 'server-only';
 import { Yes24Error, yes24Fetch } from './client';
 import { SearchCategory, SearchSort, Yes24ListData } from './types';
-import { SEARCH_DEFAULT_CATEGORY, SEARCH_DEFAULT_SORT } from './constants';
+import { SEARCH_BOOK_ROOT_CATEGORIES, SEARCH_DEFAULT_CATEGORY, SEARCH_DEFAULT_SORT } from './constants';
 import { toBookSummary } from './normalize';
 import { BookSummary, Paged } from '@/shared/domain/book/types';
 
@@ -28,7 +28,10 @@ export const getYes24Search = async ({
     );
 
     return {
-      items: data.items.map((book) => toBookSummary(book)).filter((book) => book !== null),
+      items: data.items
+        .filter((item) => SEARCH_BOOK_ROOT_CATEGORIES.has(item.goodsSortNm.split('-')[0]))
+        .map((book) => toBookSummary(book))
+        .filter((book) => book !== null),
       totalCount: data.totalCount,
       page: data.currentPage,
       pageSize: data.pageSize,
