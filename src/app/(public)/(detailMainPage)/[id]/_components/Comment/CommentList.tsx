@@ -121,6 +121,7 @@ const CommentList = ({
                         alt={`${users?.nickname ?? '유저'} 프로필`}
                         width={35}
                         height={35}
+                        unoptimized
                         className="rounded-full object-cover border border-gray-200 bg-gray-100 "
                       />
                     </div>

@@ -41,6 +41,7 @@ const BookInfoServer = async ({ book, userId }: BookInfoServerProps) => {
                   alt={book.title}
                   fill
                   priority
+                  unoptimized
                   sizes="(max-width: 768px) 80vw, 220px"
                   className="object-cover"
                 />

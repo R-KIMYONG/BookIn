@@ -14,6 +14,7 @@ const DiggingBookCard = ({ book, rank }: { book: DiggingBook; rank: number }) =>
           src={cover}
           alt={`${book.title} 표지`}
           fill
+          unoptimized
           className="object-cover transition duration-300 group-hover:scale-105"
           sizes="80px"
         />

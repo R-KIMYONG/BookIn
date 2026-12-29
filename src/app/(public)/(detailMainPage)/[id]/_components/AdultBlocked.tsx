@@ -21,6 +21,7 @@ const AdultBlocked = ({ title, link }: AdultBlockedProps) => {
         width={600}
         height={800}
         priority
+        unoptimized
         className="h-auto w-44 rounded-xl shadow-sm sm:w-52"
       />
 

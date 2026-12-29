@@ -29,6 +29,7 @@ const RecentBookCard = ({ book, created_at, onDelete }: RecentBookCardProps) => 
           alt={book.title}
           fill
           sizes="140px"
+          unoptimized
           className="object-cover transition-transform duration-300 group-hover:scale-105"
         />
         <Button

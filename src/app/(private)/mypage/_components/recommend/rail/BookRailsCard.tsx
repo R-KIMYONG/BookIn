@@ -20,6 +20,7 @@ const BookRailsCard = ({ book }: BookRailsCardProps) => {
             src={coverSrc}
             alt={`${book.title} 표지`}
             fill
+            unoptimized
             className="object-cover transition duration-300 group-hover:scale-105"
             sizes="160px"
           />
