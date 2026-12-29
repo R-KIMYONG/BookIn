@@ -26,7 +26,7 @@ const CategoryItem = ({ item, disabled, viewCount, commentCount }: CategoryItemP
           alt={`${item.title} 책 표지`}
           fill
           className="object-cover"
-          sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 200px"
+          unoptimized
         />
 
         {!item.adult && (

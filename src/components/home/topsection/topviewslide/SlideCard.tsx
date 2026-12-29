@@ -22,6 +22,7 @@ const SlideCard = ({ book, rank, active }: { book: TopViewType; rank: number; ac
           aria-hidden
           priority={rank === 1}
           sizes="64px"
+          unoptimized
           className="object-cover blur-2xl scale-110"
         />
         <div className="absolute inset-0 bg-black/45" />
@@ -42,6 +43,7 @@ const SlideCard = ({ book, rank, active }: { book: TopViewType; rank: number; ac
             priority={rank === 1}
             fetchPriority={rank === 1 ? 'high' : 'auto'}
             sizes="45vw"
+            unoptimized
             className="object-cover rounded-xl shadow-xl ring-1 ring-white/10"
           />
           <div className="absolute bottom-2 inset-x-2 z-20 flex items-center justify-between text-xs">
@@ -90,6 +92,7 @@ const SlideCard = ({ book, rank, active }: { book: TopViewType; rank: number; ac
               fill
               priority={rank === 1}
               fetchPriority={rank === 1 ? 'high' : 'auto'}
+              unoptimized
               sizes="(max-width:1024px) 35vw, 450px"
               className="object-cover rounded-xl shadow-xl ring-1 ring-white/10"
             />
