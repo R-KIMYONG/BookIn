@@ -16,6 +16,7 @@ const config: Config = {
       minHeight: {
         page: 'calc(100dvh - 6rem)',
       },
+      height: { page: 'calc(100dvh - 6rem)' },
       fontFamily: {
         sans: ['var(--font-noto-kr)', 'system-ui', 'sans-serif'],
       },
@@ -35,9 +36,14 @@ const config: Config = {
           '60%': { transform: 'scale(1.08) rotate(2deg)' },
           '80%': { transform: 'scale(1.02) rotate(-1deg)' },
         },
+        'step-pop': {
+          '0%, 100%': { transform: 'scale(1)' },
+          '50%': { transform: 'scale(1.08)' },
+        },
       },
       animation: {
         'trophy-ring': 'trophy-ring 0.6s ease-in-out',
+        'step-pop': 'step-pop 0.4s ease-out 0.2s',
         flame: 'flame 0.9s ease-in-out infinite',
       },
     },

@@ -2,6 +2,8 @@ import Link from 'next/link';
 import GithubIcon from '../icons/sociaLoginIcon/GithubIcon';
 import NotionIcon from '../icons/NotionIcon';
 import { BookInLogo } from '../icons/BookInLogo';
+import { PORTFOLIO_BASE_URL } from '@/shared/domain/architecture/layers';
+import { Network, SquareArrowRight } from 'lucide-react';
 
 const Footer = () => {
   const year = new Date().getFullYear();
@@ -18,6 +20,17 @@ const Footer = () => {
           </div>
           <div className="flex items-center gap-2 md:justify-self-end">
             <Link
+              href="/architecture"
+              className="group inline-flex h-9 items-center gap-1.5 rounded-xl border border-main bg-white px-3 text-xs font-semibold text-main transition-colors hover:bg-main hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-main/40 focus-visible:ring-offset-2"
+            >
+              <Network className="w-4 h-4" aria-hidden="true" />
+              아키텍처 보기
+              <SquareArrowRight
+                className="w-4 h-4 transition-transform group-hover:translate-x-0.5"
+                aria-hidden="true"
+              />
+            </Link>
+            <Link
               href="https://github.com/R-KIMYONG/BookIn"
               target="_blank"
               rel="noopener noreferrer"
@@ -29,7 +42,8 @@ const Footer = () => {
             </Link>
 
             <Link
-              href="https://www.notion.so/teamsparta/A08-6d5377e0fbc943d9af66659c3c83fce5"
+              // href="https://www.notion.so/teamsparta/A08-6d5377e0fbc943d9af66659c3c83fce5" 팀 노션주소 메모용으로 주석
+              href={PORTFOLIO_BASE_URL}
               target="_blank"
               rel="noopener noreferrer"
               className="inline-flex items-center justify-center w-9 h-9 rounded-xl border bg-white hover:bg-gray-50 transition"
@@ -66,7 +80,12 @@ const Footer = () => {
 
             <p>
               <span className="text-gray-500">GitHub</span>{' '}
-              <Link href="https://github.com/R-KIMYONG" target="_blank" className="underline hover:text-black">
+              <Link
+                href="https://github.com/R-KIMYONG"
+                target="_blank"
+                className="underline hover:text-black"
+                rel="noopener noreferrer"
+              >
                 github.com/R-KIMYONG
               </Link>
             </p>
