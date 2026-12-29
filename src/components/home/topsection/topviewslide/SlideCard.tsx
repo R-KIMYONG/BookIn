@@ -1,12 +1,11 @@
+import BookLink from '@/components/book/BookLink';
 import BookmarkButton from '@/components/book/BookmarkButton';
 import BookStats from '@/components/book/BookStats';
 import LikeButton from '@/components/book/LikeButton';
-import { makeHref } from '@/shared/domain/book/makeHref';
 import { toCoverSrc } from '@/shared/domain/book/toCoverSrc';
 import { TopViewType } from '@/shared/domain/ranking/types';
 import { ArrowRight } from 'lucide-react';
 import Image from 'next/image';
-import Link from 'next/link';
 
 const SlideCard = ({ book, rank, active }: { book: TopViewType; rank: number; active: boolean }) => {
   const coverSrc = toCoverSrc(book.thumbnail_url);
@@ -66,8 +65,8 @@ const SlideCard = ({ book, rank, active }: { book: TopViewType; rank: number; ac
             <h3 className="text-lg font-extrabold line-clamp-2 leading-snug drop-shadow">{book.title}</h3>
             <p className="text-[11px] text-white/80 line-clamp-1">{book.author}</p>
             <BookStats viewCount={book.view_count} commentCount={book.comment_count} size="lg" className="text-white" />
-            <Link
-              href={makeHref(book.item_id)}
+            <BookLink
+              itemId={book.item_id}
               aria-hidden={!active}
               tabIndex={active ? 0 : -1}
               className="mt-1 self-start"
@@ -77,7 +76,7 @@ const SlideCard = ({ book, rank, active }: { book: TopViewType; rank: number; ac
                 <span className="sr-only">: {book.title}</span>
                 <ArrowRight className="w-4 h-4 transition-transform duration-200 group-hover:translate-x-1" />
               </span>
-            </Link>
+            </BookLink>
           </div>
         </div>
       </div>
@@ -109,18 +108,13 @@ const SlideCard = ({ book, rank, active }: { book: TopViewType; rank: number; ac
           <p className="text-md lg:text-lg font-bold line-clamp-2 leading-snug drop-shadow">{book.title}</p>
           <p className="text-sm text-white/80 line-clamp-1">{book.author}</p>
           <BookStats viewCount={book.view_count} commentCount={book.comment_count} size="lg" className="text-white" />
-          <Link
-            href={makeHref(book.item_id)}
-            aria-hidden={!active}
-            tabIndex={active ? 0 : -1}
-            className="mt-4 self-start"
-          >
+          <BookLink itemId={book.item_id} aria-hidden={!active} tabIndex={active ? 0 : -1} className="mt-4 self-start">
             <span className="inline-flex items-center gap-1 rounded-full bg-white text-[#af5858] px-3 py-2 text-xs font-bold shadow-sm hover:bg-white/90 transition group">
               자세히 보기
               <span className="sr-only">: {book.title}</span>
               <ArrowRight className="w-4 h-4 transition-transform duration-200 group-hover:translate-x-1" />
             </span>
-          </Link>
+          </BookLink>
         </div>
       </div>
     </div>

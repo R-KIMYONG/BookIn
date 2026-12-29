@@ -1,10 +1,10 @@
 import { LikeBook } from '@/shared/domain/mybooks/types';
 import BooksGridContainer from './BooksGridContainer';
-import Link from 'next/link';
 import Image from 'next/image';
 import LikeButton from '@/components/book/LikeButton';
 import { formatDateTime } from '@/shared/lib/date/formatDateTime';
 import BookStats from '@/components/book/BookStats';
+import BookLink from '@/components/book/BookLink';
 
 const LikeBooksList = ({ data }: { data: LikeBook[] }) => {
   return (
@@ -14,7 +14,7 @@ const LikeBooksList = ({ data }: { data: LikeBook[] }) => {
         const date = formatDateTime(book.created_at);
         return (
           <li key={book.itemId}>
-            <Link href={`/${book.itemId}`}>
+            <BookLink itemId={book.itemId}>
               <div className="h-60 relative overflow-hidden rounded-md group">
                 <Image
                   src={book.cover?.trim() ? book.cover : '/images/noImg.png'}
@@ -29,7 +29,7 @@ const LikeBooksList = ({ data }: { data: LikeBook[] }) => {
                 <div className="absolute inset-0 z-0 bg-black/40 transition-colors duration-300 group-hover:bg-black/30" />
                 <LikeButton itemId={book.itemId} style="absolute top-2 left-2" />
               </div>
-            </Link>
+            </BookLink>
             <div className="mt-2 h-14 px-2 text-xs">
               <p className="font-bold line-clamp-1">{book.title}</p>
               <BookStats viewCount={book.total_view_count} commentCount={book.total_comment_count} />
