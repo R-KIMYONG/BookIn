@@ -15,7 +15,6 @@ type CategoryItemProps = {
 
 const CategoryItem = ({ item, disabled, viewCount, commentCount }: CategoryItemProps) => {
   const coverSrc = toCoverSrc(item.cover);
-  //settings hydration으로 해야됨
   return (
     <article
       className={`w-full rounded-xl overflow-hidden bg-white shadow-sm transition
