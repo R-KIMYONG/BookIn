@@ -14,6 +14,7 @@ const sitemap = async (): Promise<MetadataRoute.Sitemap> => {
       changeFrequency: 'daily' as const,
       priority: 0.8,
     })),
+    { url: `${SITE_URL}/architecture`, changeFrequency: 'monthly', priority: 0.5 },
   ];
 
   const { data } = await createAdminClient()
