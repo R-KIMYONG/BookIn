@@ -28,8 +28,6 @@ describe('useCurrentUrl훅 테스트 코드', () => {
 
     expect(useSearchParams).toHaveBeenCalled();
     expect(useSearchParams).toHaveBeenCalledTimes(1);
-
-    console.log(result.current);
     expect(result.current).toBe('/books?search=123');
   });
 });
