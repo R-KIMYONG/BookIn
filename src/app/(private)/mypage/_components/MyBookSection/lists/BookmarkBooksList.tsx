@@ -1,6 +1,5 @@
 import { BookmarkBook } from '@/shared/domain/mybooks/types';
 import BooksGridContainer from './BooksGridContainer';
-import Link from 'next/link';
 import Image from 'next/image';
 import BookmarkButton from '@/components/book/BookmarkButton';
 import { PencilLine } from 'lucide-react';
@@ -12,6 +11,7 @@ import { isNew } from '@/shared/lib/date/isNew';
 import { NEW_DAYS } from '@/shared/domain/bookmark/constants';
 import { useBookmarkMemoUrlState } from '@/hooks/url/useBookmarkMemoUrlState';
 import BookStats from '@/components/book/BookStats';
+import BookLink from '@/components/book/BookLink';
 
 const BookmarkBooksList = ({ data }: { data: BookmarkBook[] }) => {
   const { open } = useBookmarkMemoUrlState();
@@ -35,7 +35,7 @@ const BookmarkBooksList = ({ data }: { data: BookmarkBook[] }) => {
         return (
           <li key={book.itemId}>
             <div className="relative">
-              <Link href={`/${book.itemId}`} className="block">
+              <BookLink itemId={book.itemId} className="block">
                 <div className="relative h-60 overflow-hidden rounded-md group">
                   <Image
                     src={book.cover?.trim() ? book.cover : '/images/noImg.png'}
@@ -66,7 +66,7 @@ const BookmarkBooksList = ({ data }: { data: BookmarkBook[] }) => {
                     <span className="mt-1 block text-[11px] text-gray-200">{book.created_at ? date : ''}</span>
                   </div>
                 </div>
-              </Link>
+              </BookLink>
               <div className="absolute bottom-3 left-3 right-3 text-white z-20">
                 <Button
                   type="button"

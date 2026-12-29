@@ -1,12 +1,11 @@
 'use client';
 import { useEffect } from 'react';
-import Link from 'next/link';
 import { X, Trophy } from 'lucide-react';
-import { makeHref } from '@/shared/domain/book/makeHref';
 import { RankedBook } from '@/shared/domain/ranking/types';
 import { rankBadge } from '@/shared/domain/ranking/rankBadge';
 import RankChangeBadge from './RankChangeBadge';
 import BookStats from '@/components/book/BookStats';
+import BookLink from '@/components/book/BookLink';
 
 type RankingModalProps = {
   isOpen: boolean;
@@ -52,8 +51,8 @@ const RankingModal = ({ isOpen, onClose, books }: RankingModalProps) => {
             const rank = i + 1;
             return (
               <li key={book.item_id}>
-                <Link
-                  href={makeHref(book.item_id)}
+                <BookLink
+                  itemId={book.item_id}
                   onClick={onClose}
                   className="flex items-center gap-3 px-5 py-2.5 hover:bg-gray-50 transition-colors group"
                 >
@@ -73,7 +72,7 @@ const RankingModal = ({ isOpen, onClose, books }: RankingModalProps) => {
                     size="sm"
                     className="shrink-0"
                   />
-                </Link>
+                </BookLink>
               </li>
             );
           })}

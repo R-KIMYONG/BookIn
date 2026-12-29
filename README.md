@@ -320,11 +320,11 @@ yarn genTypes     # supabase 스키마 -> TypeScript 타입 생성
 - **복잡도 순 전환**: 가장 단순한 검색에서 공통 부품(API 클라이언트, normalize, `itemId` 타입, 목록 UI)을 만들고, 상세 -> 홈 -> 카테고리 -> 마이페이지로 재사용하며 확장
 - **옮기다 발견**: 여러 테이블의 RLS가 꺼져 있음 -> 전 테이블 RLS를 켜고, 반응은 본인 것만, 책 정보와 집계는 서버(service_role)만 쓰게 함
 
-**결과**: 2026-10-29 시작, 11월 초 전 화면 전환. 저장하는 것은 사용자 반응, 반응한 책의 최소 정보, 추천 결과, 분류 목록뿐
+**결과**: 2026-10-29 시작, 11월 초 전 화면 전환. 저장하는 것은 사용자 반응, 열어 보거나 반응한 책의 최소 정보, 추천 결과, 분류 목록뿐
 
 **트레이드오프**: 키 체계가 달라 알라딘 데이터와 사용자 활동 기록은 초기화하고 회원 계정만 유지
 
-> 근거: [`2dc8412` DB를 itemId 기준으로 전환, RLS 적용](https://github.com/R-KIMYONG/BookIn/commit/2dc8412), [YES24 클라이언트](src/shared/lib/yes24/client.ts), [반응한 책만 저장하는 `ensureBook`](src/shared/lib/book/ensureBook.ts), [스키마 전환 SQL](supabase/migrations/20261029000000_yes24_item_id_schema.sql)
+> 근거: [`2dc8412` DB를 itemId 기준으로 전환, RLS 적용](https://github.com/R-KIMYONG/BookIn/commit/2dc8412), [YES24 클라이언트](src/shared/lib/yes24/client.ts), [반응할 때 책을 저장하는 ensureBook](src/shared/lib/book/ensureBook.ts), [스키마 전환 SQL](supabase/migrations/20261029000000_yes24_item_id_schema.sql)
 
 <details>
 <summary>생각의 흐름 자세히 보기</summary>
@@ -349,7 +349,7 @@ yarn genTypes     # supabase 스키마 -> TypeScript 타입 생성
 - **책을 가리키는 키를 ISBN -> YES24 `itemId`로**
   - YES24 상품에는 ISBN이 없는 경우가 있음(세트 상품 등) -> ISBN을 키로 쓰면 이런 책은 좋아요, 북마크를 할 수 없음
   - `itemId`는 모든 상품에 있음 -> 기본 키로, ISBN은 공공 데이터와 연결할 때를 위해 nullable 컬럼으로 남김
-- **저장은 최소로**: 사용자가 반응한 책만 화면에 필요한 정보(제목, 저자, 표지 등)를 저장. 가격과 책소개는 저장하지 않고 상세 화면에서 짧게 캐시해 표시, YES24 출처와 상품 링크를 함께 표시
+- **저장은 최소로**: 사용자가 열어 보거나 반응한 책만 화면에 필요한 정보(제목, 저자, 표지 등)를 저장. 열어 본 책은 조회수와 랭킹 집계에 필요. 가격과 책소개는 저장하지 않고 상세 화면에서 짧게 캐시해 표시, YES24 출처와 상품 링크를 함께 표시
 - **옮기는 순서는 복잡도 순**: 실패해도 화면이 깨지지 않게 하는 안전망 -> 검색 -> 상세 -> 홈 -> 카테고리 -> 마이페이지
   - 검색이 가장 단순하면서도 API 클라이언트, 응답 정리(normalize), `itemId` 타입, 목록 UI처럼 다른 화면이 모두 쓰는 부품을 먼저 만들게 됨
   - 그 부품을 다음 단계에서 재사용하며 한 단계씩 넓혀 감 (상세는 좋아요, 북마크까지, 홈은 랭킹까지, 카테고리는 분류 트리까지)
@@ -363,7 +363,7 @@ yarn genTypes     # supabase 스키마 -> TypeScript 타입 생성
 **결과**
 
 - 2026-10-29에 시작해 11월 초에 홈, 검색, 카테고리, 상세, 마이페이지를 YES24로 전환. 책을 가리키는 키 자체를 바꾸는 작업이라 모든 테이블, API, 화면이 함께 바뀜. 알라딘의 부정확한 전체 개수 때문에 쓰던 마지막 페이지 이진 탐색도 `totalCount` 덕분에 필요 없어짐
-- 서비스가 저장하는 것은 사용자 반응, 반응한 책의 최소 정보, 추천 결과(화면용 정보), 분류 목록뿐
+- 서비스가 저장하는 것은 사용자 반응, 열어 보거나 반응한 책의 최소 정보, 추천 결과(화면용 정보), 분류 목록뿐
 
 </details>
 
@@ -841,6 +841,78 @@ items: data.items
 ```
 
 **재발 방지**: UTC 시각을 넣으면 KST로 나오는지(자정을 넘겨 날짜가 바뀌는 경우 포함) 확인하는 테스트 추가. CI(ubuntu)는 UTC에서 돌아서, 시간대 실수가 다시 들어오면 PR에서 걸림 ([`formatDateTime.test.ts`](src/shared/lib/date/__tests__/formatDateTime.test.ts))
+
+</details>
+
+</details>
+
+<details>
+<summary><b>5. 클릭하지 않은 책까지 API 호출: YES24 하루 한도 초과</b></summary>
+
+- **증상**: 배포 사이트에서 디깅이 실패하고, 이어서 사이트 전체를 쓸 수 없게 됨. YES24가 429(`RATE_002`)를 반환했고, YES24 콘솔에서 하루 한도 2만 회를 모두 쓴 것을 확인
+- **원인**: 방문자 수에 비해 호출이 너무 많다고 보고 Vercel 접속 기록과 코드를 확인 -> 접속의 72.6%가 봇이었고, `<Link>`의 prefetch 때문에 책 링크가 화면에 보이기만 해도 YES24를 호출하고 있었음. 다만 그날의 상세 기록이 없어 각각 얼마나 썼는지는 확정하지 못함
+- **해결**: 마우스를 올리거나 터치한 책만 prefetch, 봇은 필요한 것만 허용
+- **교훈**: 외부 탓부터 하지 말고, 침착하게 내 코드의 작동 흐름을 따라가며 문제가 될 만한 곳을 하나씩 확인해야 함
+
+> 근거: [`ad29d88` 책 링크 prefetch 제한](https://github.com/R-KIMYONG/BookIn/commit/ad29d88), [`9472a2c` 봇 접근 제한](https://github.com/R-KIMYONG/BookIn/commit/9472a2c), [`BookLink.tsx`](src/components/book/BookLink.tsx), [`robots.ts`](src/app/robots.ts)
+
+<details>
+<summary>자세히 보기</summary>
+
+**원인 분석**
+
+YES24 응답 헤더의 남은 한도를 동작 전후로 비교해 호출 횟수를 측정
+
+| 동작 | YES24 호출 |
+|---|---|
+| 책 링크 6개 prefetch (클릭 안 함) | 5회 |
+| 상세 6권을 처음 열기 | 26회 |
+
+- `loading.tsx`가 있어 prefetch 때 본문은 실행되지 않지만, `generateMetadata`가 실행되며 책 정보를 조회함
+- 원인을 찾으며 확인한 Vercel 기록에서 최근 하루 접속의 72.6%가 봇이었음
+
+**해결**
+
+- 책 링크(`next/link`)를 `BookLink` 컴포넌트로 통일해 prefetch 규칙을 한 곳에서 관리
+- `robots.ts`는 검색(Google, 네이버)과 링크 미리보기 봇만 허용, 사이트맵에서 책 상세 제외
+- AI 수집 봇은 Vercel 방화벽에서 차단
+
+**트레이드오프**: prefetch를 완전히 끄면 클릭 반응이 느려질 수 있어, 관심을 보인 책만 미리 받도록 절충
+
+**결과**: 프로덕션 빌드에서 홈의 책 링크 54개를 모두 화면에 지나가게 해도 책 prefetch 0건, 마우스를 올린 책만 1건 요청
+
+**남은 한계**: 상세 페이지를 대량으로 직접 열면 여전히 한도를 쓸 수 있음
+
+</details>
+
+</details>
+
+<details>
+<summary><b>6. 배포 사이트의 책 표지가 깨짐: Vercel 이미지 변환 월 한도 초과</b></summary>
+
+- **증상**: 배포 사이트에서 책 표지가 대부분 표시되지 않음
+- **원인**: `next/image`가 표지마다 Vercel 이미지 변환을 사용해 월 한도 초과 (5,598 / 5,000). 5번에서 확인한 봇 접속도 사용량을 늘렸을 것으로 추정
+- **해결**: 표지는 변환하지 않고 YES24 원본을 그대로 사용 (`unoptimized`)
+- **교훈**: 가장 쉬운 길이 꼭 효율적인 길은 아님. 기본 기능도 한도와 비용을 확인하고 써야 함
+
+> 근거: [`5e1ab8b` 표지 원본 사용](https://github.com/R-KIMYONG/BookIn/commit/5e1ab8b)
+
+<details>
+<summary>자세히 보기</summary>
+
+**원인 분석**
+
+- `/_next/image` 요청이 402를 반환 -> 코드나 원본 이미지가 아니라 이미지 변환 한도 문제
+- 책이 계속 바뀌는 서비스라 새 표지가 보일 때마다 변환이 쌓이는 구조
+
+**해결**
+
+- YES24 표지는 이미 270x400으로 작아 변환으로 얻는 이득이 크지 않다고 판단
+- 유료 플랜 대신 원본을 그대로 사용
+
+**트레이드오프**: WebP 변환과 Vercel 이미지 캐시를 포기
+
+**결과**: 표지 정상 표시. 배포 후 다시 측정한 Lighthouse 데스크톱 성능 92점
 
 </details>
 

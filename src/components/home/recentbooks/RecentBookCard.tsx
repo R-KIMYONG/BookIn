@@ -1,11 +1,10 @@
-import Link from 'next/link';
 import Image from 'next/image';
 import { formatRelativeTime } from '@/shared/lib/date/formatRelativeTime';
 import Button from '@/components/common/ui/Button';
 import { X } from 'lucide-react';
 import { ItemId } from '@/shared/domain/book/ids';
-import { makeHref } from '@/shared/domain/book/makeHref';
 import { toCoverSrc } from '@/shared/domain/book/toCoverSrc';
+import BookLink from '@/components/book/BookLink';
 
 type RecentBookCardProps = {
   book: {
@@ -22,7 +21,7 @@ const RecentBookCard = ({ book, created_at, onDelete }: RecentBookCardProps) => 
   const coverSrc = toCoverSrc(book.thumbnail_url);
 
   return (
-    <Link href={makeHref(book.item_id)} className="block group">
+    <BookLink itemId={book.item_id} className="block group">
       <div className="relative aspect-[3/4] overflow-hidden rounded-lg ring-1 ring-black/5 bg-gray-50">
         <Image
           src={coverSrc}
@@ -53,7 +52,7 @@ const RecentBookCard = ({ book, created_at, onDelete }: RecentBookCardProps) => 
       <p className="mt-2 text-xs font-medium line-clamp-2 leading-snug">
         <span suppressHydrationWarning>{formatRelativeTime(created_at)}</span>
       </p>
-    </Link>
+    </BookLink>
   );
 };
 
