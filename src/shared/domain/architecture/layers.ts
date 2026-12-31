@@ -7,7 +7,7 @@ export const layers: Record<LayerId, Layer> = {
     id: 'client',
     title: '클라이언트',
     subTitle: 'React 19, 브라우저',
-    chips: ['TanStack Query', 'Zustand', '낙관적 업데이트', 'pushState + prefetch'],
+    chips: ['TanStack Query', 'Zustand', '낙관적 업데이트', 'useQuery + pushState'],
     refs: [
       { label: '트러블슈팅 1', href: '38895de72bd08062b2dcd20b9cac3873' },
       { label: '트러블슈팅 2', href: '42b95de72bd081ceb646ea2b04734b04' },
@@ -16,7 +16,7 @@ export const layers: Record<LayerId, Layer> = {
       { label: '낙관적 업데이트', path: 'src/hooks/like/useLike.ts' },
       { label: '목록 URL 상태, 히스토리 복원', path: 'src/hooks/url/useUrlParams.ts' },
     ],
-    desc: '서버 상태는 TanStack Query, UI 상태는 Zustand로 나눴어요. 좋아요, 북마크, 댓글 작성은 낙관적 업데이트로 바로 반영하고, 목록은 첫 진입만 SSR한 뒤 히스토리 복원과 인접 페이지 prefetch로 이동해요.',
+    desc: '서버 상태는 TanStack Query, UI 상태는 Zustand로 나눴어요. 좋아요, 북마크, 댓글 작성은 낙관적 업데이트로 바로 반영하고, 목록은 첫 진입만 SSR한 뒤 클라이언트에서 이동하고, 뒤로가기도 복원돼요.',
   },
   server: {
     id: 'server',
